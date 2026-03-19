@@ -4,7 +4,6 @@ const db = require("./src/db");
 async function seed() {
     console.log("Starting seeding test medical record...");
     try {
-        // 0. Create Test Pediatre if not exists
         const email = "dr.lahlou@genidoc.ma";
         const password_hash = await bcrypt.hash("test1234", 10);
 
@@ -22,17 +21,13 @@ async function seed() {
             pediatreId = insUser.insertId;
             console.log(`Created Pediatre: Dr. Badreddine LAHLOU (ID: ${pediatreId})`);
 
-            // Setup profile and onboarding
             await db.execute("INSERT INTO genidoc_pediatre_profile (genidoc_user_id, ville, specialite) VALUES (?, ?, ?)", [pediatreId, "Casablanca", "Pédiatrie"]);
             await db.execute("INSERT INTO genidoc_onboarding (genidoc_user_id, role, current_step, is_completed) VALUES (?, 'PEDIATRE', 3, 1)", [pediatreId]);
 
-            // Link to a default org (ID 1)
             try {
                 await db.execute("INSERT INTO genidoc_user_organisation (genidoc_user_id, genidoc_org_id, status) VALUES (?, 1, 'ACTIVE')", [pediatreId]);
             } catch (e) { console.warn("Could not link to org 1."); }
         }
-
-        // 1. Create Patient
         const [enfantResult] = await db.execute(
             "INSERT INTO genidoc_enfant (nom, prenom, date_naissance, sexe) VALUES (?, ?, ?, ?)",
             ["SENHAJI", "Anas", "2023-05-15", "M"]

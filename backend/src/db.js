@@ -1,9 +1,6 @@
 let pool = null;
 let workerEnv = null;
 
-/**
- * Lazy-load MySQL only when needed (and if we are in Node.js)
- */
 async function getPool() {
   if (pool) return pool;
   if (typeof process !== "undefined" && process.env && process.env.DB_HOST) {
@@ -42,10 +39,6 @@ function setEnv(env) {
     }
   }
 }
-
-/**
- * Converts named placeholders (:name) to positional (?) for D1
- */
 function convertNamedToPositional(sql, params) {
   if (!params || Array.isArray(params)) return { sql, params };
 
@@ -59,7 +52,6 @@ function convertNamedToPositional(sql, params) {
   return { sql: newSql, params: positionalParams };
 }
 
-// Universal execute function to handle both MySQL and Cloudflare D1
 async function execute(sql, params = [], env) {
   const targetEnv = env || workerEnv;
 

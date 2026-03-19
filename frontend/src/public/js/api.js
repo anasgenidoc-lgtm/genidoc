@@ -49,11 +49,13 @@ const api = {
         method: 'POST',
         body: JSON.stringify({ email, password })
     }),
+
     signup: (userData) => apiFetch('/api/auth/signup', {
         method: 'POST',
         body: JSON.stringify(userData)
     }),
     getMe: () => apiFetch('/api/auth/me'),
+    getSetupStatus: () => apiFetch('/api/auth/setup-status'),
 
     // Admin
     admin: {

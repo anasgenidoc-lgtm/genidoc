@@ -144,6 +144,31 @@
       }
     }
 
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const { hasOrg } = await window.genidocApi.getSetupStatus();
+        if (!hasOrg) {
+          const roleSelect = document.getElementById('signup-role');
+          // Hide Tuteur and Pediatre options
+          Array.from(roleSelect.options).forEach(opt => {
+            if (opt.value === 'TUTEUR' || opt.value === 'PEDIATRE') {
+              opt.style.display = 'none';
+            }
+          });
+          // Show notice
+          const alertBox = document.getElementById('signup-alert');
+          const alertMsg = document.getElementById('signup-alert-msg');
+          alertBox.style.display = 'flex';
+          alertBox.style.backgroundColor = '#e0f2fe';
+          alertBox.style.color = '#0369a1';
+          alertBox.style.border = '1px solid #bae6fd';
+          alertMsg.innerHTML = '<span class="alert-icon"><img src="/static/info.png" class="emoji-icon" alt="ℹ️"></span> <strong>Initialisation :</strong> Aucune organisation détectée. Créez un compte <strong>ADMIN</strong> pour configurer votre établissement.';
+        }
+      } catch (err) {
+        console.error("Setup check failed", err);
+      }
+    });
+
     document.getElementById('signup-form').addEventListener('submit', async (e) => {
       e.preventDefault();
 

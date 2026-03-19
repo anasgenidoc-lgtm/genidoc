@@ -152,10 +152,25 @@
 
       try {
         const data = await window.genidocApi.admin.step1(payload);
-        if (data.organisation && data.organisation.org_code) {
-          localStorage.setItem('org_code', data.organisation.org_code);
+        const code = data.organisation?.org_code;
+        if (code) {
+          localStorage.setItem('org_code', code);
+          btn.textContent = "Organisation créée !";
+          btn.style.backgroundColor = "#10b981";
+
+          // Petit toast informatif
+          const toast = document.createElement('div');
+          toast.style = "position:fixed;top:20px;right:20px;background:#10b981;color:white;padding:16px 24px;border-radius:12px;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);z-index:9999;font-weight:600;display:flex;align-items:center;gap:12px;animation:slideIn 0.3s ease-out";
+          toast.innerHTML = `<img src="/static/verified.png" width="24" height="24"> <div>Organisation créée !<br><small style="font-weight:400;opacity:0.9">Code généré : ${code}</small></div>`;
+          document.body.appendChild(toast);
+
+          // On laisse le temps de lire (2s) avant de passer à la suite
+          setTimeout(() => {
+            window.location.href = data.next_route || "step2-documents-regles.html";
+          }, 2500);
+        } else {
+          window.location.href = data.next_route || "step2-documents-regles.html";
         }
-        window.location.href = data.next_route || "step2-documents-regles.html";
       } catch (err) {
         alert('Erreur : ' + err.message);
       } finally {

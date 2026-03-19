@@ -201,4 +201,14 @@ async function me(req, res) {
   }
 }
 
-module.exports = { signup, login, me };
+async function checkSetup(req, res) {
+  try {
+    const [rows] = await db.execute("SELECT COUNT(*) AS count FROM genidoc_organisation");
+    const hasOrg = rows[0].count > 0;
+    return res.json({ hasOrg });
+  } catch (e) {
+    return res.status(500).json({ message: "Erreur check setup", error: e.message });
+  }
+}
+
+module.exports = { signup, login, me, checkSetup };
